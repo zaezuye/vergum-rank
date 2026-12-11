@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>검색 순위 진단 기록 - vergum</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Nanum Gothic", sans-serif;
+    color: #222; background: #fff; font-size: 13px; letter-spacing: -0.2px; min-width: 1240px;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+
+  /* 상단 타이틀 */
+  .page-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 13px; border-bottom: 1px solid #e5e7ea; }
+  .page-head h2 { margin: 0; font-size: 20px; font-weight: 400; color: #222; display: flex; align-items: center; gap: 8px; }
+  .beta { font-size: 10px; color: #03c75a; border: 1px solid #03c75a; border-radius: 9px; padding: 0 6px; line-height: 16px; font-weight: 600; }
+  .date-nav { display: flex; align-items: center; gap: 6px; }
+  .date-nav .lbl { font-size: 12px; color: #888; margin-right: 4px; }
+  .date-nav button.arrow { width: 30px; height: 30px; border: 1px solid #d5d8dc; background: #fff; border-radius: 4px; cursor: pointer; color: #555; font-size: 12px; }
+  .date-nav button.arrow:disabled { color: #ccc; cursor: default; }
+  .date-nav select { height: 30px; border: 1px solid #d5d8dc; border-radius: 4px; padding: 0 28px 0 10px; font-size: 13px; color: #222; background: #fff; cursor: pointer; }
+  .date-nav .rec { font-size: 12px; color: #03c75a; margin-left: 6px; }
+
+  .band { height: 10px; background: #eef0f2; }
+
+  /* 요약 필터 */
+  .summary { display: flex; align-items: center; padding: 28px 20px 28px 32px; background: #fff; border-bottom: 10px solid #eef0f2; }
+  .summary .intro { width: 170px; color: #03c75a; font-size: 14px; line-height: 21px; flex-shrink: 0; }
+  .filters { display: flex; gap: 0; flex: 1; }
+  .filter { display: flex; align-items: center; gap: 12px; width: 214px; cursor: pointer; border: 0; background: none; padding: 0; text-align: left; }
+  .filter .ic { width: 52px; height: 52px; border-radius: 50%; background: #6e7177; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s; }
+  .filter .ic svg { width: 26px; height: 26px; }
+  .filter .tt { font-size: 14px; color: #444; line-height: 18px; }
+  .filter .num { font-size: 25px; color: #444; line-height: 32px; margin-top: 2px; }
+  .filter .num small { font-size: 16px; }
+  .filter.on .ic { background: #03c75a; }
+  .filter.on .tt, .filter.on .num { color: #03c75a; }
+  .filter:hover:not(.on) .ic { background: #55585d; }
+
+  /* 상품목록 */
+  .list-head { display: flex; align-items: center; justify-content: space-between; padding: 30px 20px 26px 32px; }
+  .list-head .t { font-size: 16px; font-weight: 700; color: #222; }
+  .list-head .t em { font-style: normal; color: #03c75a; }
+  .list-head .std { font-size: 13px; color: #888; font-weight: 400; margin-left: 10px; }
+  .search { display: flex; align-items: center; border: 1px solid #d5d8dc; border-radius: 4px; height: 34px; width: 260px; padding: 0 8px 0 12px; }
+  .search input { border: 0; outline: 0; flex: 1; font-size: 13px; font-family: inherit; }
+  .search svg { width: 16px; height: 16px; color: #888; }
+
+  .thead { display: grid; grid-template-columns: minmax(380px, 490px) 226px 136px 1fr; background: #f6f7f8; border-top: 1px solid #e9ebee; border-bottom: 1px solid #e9ebee; height: 42px; align-items: center; padding-left: 32px; color: #888; font-size: 13px; }
+  .thead span { display: flex; align-items: center; gap: 4px; }
+  .info { display: inline-flex; width: 14px; height: 14px; border-radius: 50%; border: 1px solid #aaa; color: #aaa; font-size: 9px; align-items: center; justify-content: center; font-weight: 700; cursor: help; position: relative; }
+  .info:hover::after { content: attr(data-tip); position: absolute; top: 20px; left: -10px; width: 260px; background: #333; color: #fff; font-weight: 400; font-size: 12px; line-height: 17px; padding: 8px 10px; border-radius: 4px; z-index: 10; white-space: normal; }
+
+  .row { display: grid; grid-template-columns: minmax(380px, 490px) 226px 136px 1fr; padding: 18px 0 18px 32px; border-bottom: 1px solid #e9ebee; align-items: start; }
+  .prod { display: flex; gap: 12px; padding-right: 30px; padding-top: 14px; }
+  .prod img, .prod .noimg { width: 68px; height: 68px; object-fit: cover; flex-shrink: 0; background: #f2f3f5; border: 1px solid #f0f0f0; }
+  .prod .name { font-size: 14.5px; color: #222; line-height: 20px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .prod .name:hover { text-decoration: underline; }
+  .prod .cat { font-size: 12.5px; color: #888; margin-top: 6px; }
+  .prod .pno { font-size: 11.5px; color: #aaa; margin-top: 3px; }
+
+  .catrank { padding-top: 16px; padding-right: 30px; cursor: pointer; }
+  .catrank .r { font-size: 16px; font-weight: 700; color: #222; display: flex; align-items: center; gap: 4px; }
+  .catrank .sub { font-size: 11.5px; color: #888; margin-top: 2px; }
+  .catrank svg { display: block; margin-top: 8px; }
+  .catempty { margin-top: 0; margin-right: 26px; background: #f6f7f8; height: 108px; display: flex; align-items: center; justify-content: center; text-align: center; color: #999; font-size: 14px; line-height: 20px; }
+  .catalog { padding-top: 16px; font-size: 16px; font-weight: 700; color: #222; }
+  .catalog.none { font-weight: 400; }
+
+  .chg { font-size: 11.5px; font-weight: 400; display: inline-flex; align-items: center; gap: 1px; }
+  .up { color: #f0353b; }
+  .down { color: #1d6ef2; }
+  .same { color: #888; }
+
+  .kws { display: grid; grid-template-columns: repeat(4, minmax(140px, 227px)); grid-auto-flow: column; gap: 9px 9px; padding-right: 20px; }
+  .kw { border: 1px solid #e3e5e8; border-radius: 2px; height: 51px; padding: 8px 11px 0 11px; display: grid; grid-template-columns: 1fr auto; cursor: pointer; background: #fff; transition: border-color .12s, box-shadow .12s; }
+  .kw:hover { border-color: #03c75a; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .kw .q { padding-right: 6px; font-size: 14px; color: #222; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .kw .rk { font-size: 15px; font-weight: 700; color: #222; text-align: right; }
+  .kw .pg { font-size: 11px; color: #999; margin-top: 1px; }
+  .kw .c { font-size: 11px; text-align: right; margin-top: 1px; }
+  .more { white-space: nowrap; padding: 0 6px; border: 1px solid #e3e5e8; border-radius: 2px; height: 51px; background: #fff; color: #666; font-size: 13.5px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+  .more:hover { background: #fafafa; }
+  .more svg { width: 12px; height: 12px; }
+
+  .empty-list { padding: 80px 0; text-align: center; color: #999; font-size: 14px; border-bottom: 1px solid #e9ebee; }
+
+  .paging { display: flex; justify-content: center; gap: 4px; padding: 26px 0 50px; }
+  .paging button { min-width: 32px; height: 32px; border: 1px solid #e3e5e8; background: #fff; color: #555; border-radius: 2px; cursor: pointer; font-size: 13px; }
+  .paging button.on { border-color: #03c75a; color: #03c75a; font-weight: 700; }
+  .paging button:disabled { color: #ccc; cursor: default; }
+
+  .foot { color: #aaa; font-size: 11.5px; padding: 0 32px 30px; }
+
+  /* 상세 팝업 */
+  .dim { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .dim.show { display: flex; }
+  .modal { width: 760px; max-height: 86vh; background: #fff; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .modal .mh { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid #e9ebee; }
+  .modal .mh h3 { margin: 0; font-size: 17px; font-weight: 700; }
+  .modal .mh .sub { font-size: 12.5px; color: #888; margin-top: 4px; font-weight: 400; max-width: 620px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .modal .x { border: 0; background: none; font-size: 22px; color: #888; cursor: pointer; line-height: 1; }
+  .modal .mb { padding: 18px 22px 22px; overflow: auto; }
+  .modal .chart { border: 1px solid #e9ebee; border-radius: 4px; padding: 10px 6px 4px; }
+  .modal table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+  .modal th { background: #f6f7f8; color: #888; font-weight: 400; padding: 9px 8px; border-top: 1px solid #e9ebee; border-bottom: 1px solid #e9ebee; text-align: center; }
+  .modal td { padding: 9px 8px; border-bottom: 1px solid #f0f1f3; text-align: center; }
+  .modal td.l { text-align: left; }
+  .modal .links { margin-top: 12px; font-size: 12.5px; }
+  .modal .links a { color: #03c75a; }
+  .note { font-size: 12px; color: #999; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h2>검색 순위 진단 <span class="beta">beta</span></h2>
+  <div class="date-nav">
+    <span class="lbl">기준일</span>
+    <button class="arrow" id="prevDate" title="이전 날짜">◀</button>
+    <select id="dateSel"></select>
+    <button class="arrow" id="nextDate" title="다음 날짜">▶</button>
+    <span class="rec" id="recCount"></span>
+  </div>
+</div>
+<div class="band"></div>
+
+<div class="summary">
+  <div class="intro">내 상품이 노출되는<br>키워드를 확인하세요.</div>
+  <div class="filters" id="filters"></div>
+</div>
+
+<div class="list-head">
+  <div class="t" id="listTitle"></div>
+  <label class="search">
+    <input id="q" placeholder="상품명 검색">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5.2"/><path d="M11 11l3.5 3.5"/></svg>
+  </label>
+</div>
+
+<div class="thead">
+  <span>상품정보 <i class="info" data-tip="검색 순위 진단 대상 상품입니다. 상품명을 누르면 스토어 상품 페이지로 이동합니다.">i</i></span>
+  <span>카테고리 순위 <i class="info" data-tip="상품의 최하위 카테고리 내 순위입니다(4000위 이내). 그래프는 최근 14일 추이이며, 누르면 기록된 전체 기간 추이를 볼 수 있습니다.">i</i></span>
+  <span>카탈로그 순위 <i class="info" data-tip="가격비교 카탈로그에 매칭된 경우 카탈로그 내 순위입니다.">i</i></span>
+  <span>키워드 순위 <i class="info" data-tip="해당 키워드로 검색했을 때의 순위입니다(한 페이지 40개 기준). 키워드를 누르면 날짜별 순위 기록을 볼 수 있습니다.">i</i></span>
+</div>
+<div id="rows"></div>
+<div class="paging" id="paging"></div>
+<div class="foot" id="foot"></div>
+
+<div class="dim" id="dim">
+  <div class="modal">
+    <div class="mh"><div><h3 id="mTitle"></h3><div class="sub" id="mSub"></div></div><button class="x" id="mClose">×</button></div>
+    <div class="mb" id="mBody"></div>
+  </div>
+</div>
+
+<script id="data" type="application/json">{"dates":["2026-12-10"],"byDate":{"2026-12-10":{"summary":{"NEW":21,"OUT":31,"UP":22,"DOWN":39,"SAME":10,"TOTAL":123},"items":[{"no":"7617113319","name":"굿럭피쉬 액막이 명태 집들이 개업 선물 신혼부부 입주 북어 자석 버금메이킹 국산 현관","img":"https://shop-phinf.pstatic.net/20231102_74/1698888562627SkfFs_JPEG/4488933396979660_1696973106.jpg","cat":"가구/인테리어>인테리어소품>장식인형","cr":[["2026-11-27",15],["2026-11-28",13],["2026-11-29",14],["2026-11-30",12],["2026-12-01",15],["2026-12-02",19],["2026-12-03",15],["2026-12-04",16],["2026-12-05",20],["2026-12-06",22],["2026-12-07",27],["2026-12-08",25],["2026-12-09",22],["2026-12-10",19]],"cl":null,"kw":[["액막이명태",12,14,"UP"],["인형",72,90,"UP"],["액막이",17,17,"SAME"],["vergum",1,null,"NEW"],["인테리어소품액막이명태",15,18,"UP"],["개업선물",34,39,"UP"],["장식인형액막이명태",14,18,"UP"],["선물액막이명태",14,16,"UP"],["명태액막이",11,12,"UP"],["명태",14,13,"DOWN"],["신혼부부선물",25,30,"UP"],["개업액막이명태",7,8,"UP"],["북어액막이명태",11,9,"DOWN"],["액막이북어",17,13,"DOWN"],["자석액막이명태",6,10,"UP"],["이사선물",59,104,"UP"],["인형소품",48,null,"NEW"],["신혼부부집들이선물",14,31,"UP"],["액막이명태인형",14,14,"SAME"],["액막이인형",10,21,"UP"],["현관액막이명태",5,6,"UP"],["장식",42,51,"UP"],["장식인형인테리어소품액막이명태",null,18,"OUT"],["액막이명태인테리어소품",null,18,"OUT"],["이사액막이명태",null,9,"OUT"],["명태액막이명태",null,18,"OUT"],["굿럭피쉬",null,2,"OUT"]]},{"no":"11600193549","name":"굿럭피쉬 투톤- 액막이 명태 집들이 개업 선물 신혼부부 새차 입주 북어 자석 버금메이킹 국산 현관","img":"https://shop-phinf.pstatic.net/20260528_168/1779960113755pCd7K_JPEG/4927930311370913_1501855218.jpg","cat":"가구/인테리어>인테리어소품>장식인형","cr":[["2026-11-27",70],["2026-11-28",70],["2026-11-29",75],["2026-11-30",150],["2026-12-01",161],["2026-12-02",67],["2026-12-03",70],["2026-12-04",59],["2026-12-05",59],["2026-12-06",51],["2026-12-07",46],["2026-12-08",48],["2026-12-09",51],["2026-12-10",59]],"cl":null,"kw":[["액막이명태",29,24,"DOWN"],["액막이",31,22,"DOWN"],["vergum",3,null,"NEW"],["인테리어소품액막이명태",34,31,"DOWN"],["개업선물",82,55,"DOWN"],["장식인형액막이명태",34,30,"DOWN"],["선물액막이명태",23,19,"DOWN"],["명태액막이",26,19,"DOWN"],["명태",21,15,"DOWN"],["신혼부부선물",56,48,"DOWN"],["개업액막이명태",13,13,"SAME"],["북어액막이명태",17,13,"DOWN"],["새인형",15,16,"UP"],["액막이북어",16,16,"SAME"],["자석액막이명태",7,6,"DOWN"],["새차액막이명태",1,null,"NEW"],["인형소품",82,null,"NEW"],["신혼부부집들이선물",84,79,"DOWN"],["액막이명태인형",27,24,"DOWN"],["액막이인형",36,25,"DOWN"],["현관액막이명태",6,7,"UP"],["장식",90,66,"DOWN"],["굿럭피쉬",null,3,"OUT"],["새차선물",null,22,"OUT"],["명태액막이명태",null,26,"OUT"],["액막이명태인테리어소품",null,31,"OUT"],["장식인형인테리어소품액막이명태",null,32,"OUT"]]},{"no":"12491594059","name":"미니명태 굿럭피쉬 액막이 명태 집들이 개업 선물 신혼부부 입주 북어 자석 버금메이킹 국산 현관문","img":"https://shop-phinf.pstatic.net/20261021_194/1792571364017oEUz2_JPEG/55549891657306581_1274356691.jpg","cat":"가구/인테리어>인테리어소품>장식인형","cr":[["2026-11-27",299],["2026-11-28",245],["2026-11-29",252],["2026-11-30",303],["2026-12-01",674],["2026-12-02",242],["2026-12-03",168],["2026-12-04",87],["2026-12-05",81],["2026-12-06",72],["2026-12-07",69],["2026-12-08",43],["2026-12-09",50],["2026-12-10",46]],"cl":null,"kw":[["액막이명태",9,8,"DOWN"],["집들이선물",175,172,"DOWN"],["인형",61,60,"DOWN"],["액막이",9,7,"DOWN"],["vergum",2,null,"NEW"],["인테리어소품액막이명태",14,12,"DOWN"],["개업선물",22,22,"SAME"],["장식인형액막이명태",15,14,"DOWN"],["외국인선물",14,15,"UP"],["선물액막이명태",6,5,"DOWN"],["명태액막이",9,9,"SAME"],["명태",9,9,"SAME"],["신혼부부선물",13,12,"DOWN"],["개업액막이명태",4,3,"DOWN"],["북어액막이명태",6,6,"SAME"],["액막이북어",7,6,"DOWN"],["자석액막이명태",4,4,"SAME"],["집들이선물추천",162,167,"UP"],["인형소품",22,null,"NEW"],["신혼부부집들이선물",18,13,"DOWN"],["액막이명태인형",10,9,"DOWN"],["액막이인형",11,11,"SAME"],["장식",22,23,"UP"],["명태액막이명태",null,13,"OUT"],["액막이명태인테리어소품",null,14,"OUT"],["장식인형인테리어소품액막이명태",null,13,"OUT"],["굿럭피쉬",null,1,"OUT"]]},{"no":"13746260603","name":"삼복가득 세트- 액막이 명태 집들이 개업 선물 신혼부부 새차 입주 북어 자석 버금메이킹 국산 현관","img":"https://shop-phinf.pstatic.net/20260906_261/1788670875725ogzTb_JPEG/122803754227653244_380979602.jpg","cat":"가구/인테리어>인테리어소품>장식인형","cr":[],"cl":null,"kw":[["vergum",5,null,"NEW"],["자석액막이명태",62,78,"UP"],["새차액막이명태",156,null,"NEW"],["현관액막이명태",189,null,"NEW"]]},{"no":"9622501044","name":"버금메이킹 나전칠기 만년 다이어리 소나무 매화 호랑이 모란 외국인선물 노트","img":"https://shop-phinf.pstatic.net/20260428_285/1777369468676312WT_JPEG/56765989831007077_1063116685.jpg","cat":"생활/건강>문구/사무용품>다이어리/플래너>다이어리","cr":[],"cl":null,"kw":[["만년다이어리",166,109,"DOWN"],["vergum",125,null,"NEW"],["하드커버다이어리",null,159,"OUT"],["빈티지다이어리",null,79,"OUT"],["만년최저가",null,149,"OUT"],["추천만년",null,151,"OUT"],["비교만년",null,147,"OUT"],["만년추천",null,146,"OUT"],["만년비교",null,146,"OUT"],["달력노트",null,100,"OUT"]]},{"no":"9250501725","name":"복받자 복 자석 버금메이킹 한글 상품 외국인 선물 마그넷 냉장고 화이트보드 현관문","img":"https://shop-phinf.pstatic.net/20260428_239/1777369284275Ud7lc_JPEG/111502137400673414_869036847.jpg","cat":"가구/인테리어>인테리어소품>기타장식용품","cr":[],"cl":2,"kw":[["vergum",33,null,"NEW"],["현관문꾸미기",96,null,"NEW"],["현관문장식",60,63,"UP"]]},{"no":"12356571600","name":"세자명태 굿럭피쉬 액막이 명태 집들이 개업 선물 신혼부부 입주 북어 자석 버금메이킹 국산 현관","img":"https://shop-phinf.pstatic.net/20250905_204/175705887660921dfs_JPEG/27565843399886991_312932397.jpg","cat":"가구/인테리어>인테리어소품>장식인형","cr":[["2026-11-27",null],["2026-11-28",null],["2026-11-29",null],["2026-11-30",null],["2026-12-01",null],["2026-12-02",null],["2026-12-03",1665],["2026-12-04",1674],["2026-12-05",null],["2026-12-06",null],["2026-12-07",null],["2026-12-08",null],["2026-12-09",null],["2026-12-10",null]],"cl":1,"kw":[["액막이",115,96,"DOWN"],["vergum",7,null,"NEW"],["인테리어소품액막이명태",151,133,"DOWN"],["장식인형액막이명태",154,135,"DOWN"],["명태",103,88,"DOWN"],["개업액막이명태",192,143,"DOWN"],["자석액막이명태",44,37,"DOWN"],["액막이인형",197,161,"DOWN"],["현관액막이명태",157,68,"DOWN"],["액막이북어",null,164,"OUT"],["장식인형인테리어소품액막이명태",null,133,"OUT"],["액막이명태인테리어소품",null,135,"OUT"],["북어액막이명태",null,177,"OUT"],["명태액막이명태",null,193,"OUT"],["굿럭피쉬",null,5,"OUT"]]},{"no":"13463341083","name":"크리스탈 굿럭피쉬 - 액막이 명태 집들이 개업 선물 신혼부부 입주 북어 조명 문진 버금메이킹 국산","img":"https://shop-phinf.pstatic.net/20260810_122/1786326433634JrCGO_JPEG/10175087479035391_243169573.jpg","cat":"가구/인테리어>인테리어소품>기타장식용품","cr":[],"cl":1,"kw":[["vergum",38,null,"NEW"],["굿럭피쉬",null,81,"OUT"]]},{"no":"13159419547","name":"굿럭피쉬 하트테일- 액막이 명태 집들이 개업 선물 신혼부부 입주 북어 자석 버금메이킹 국산 현관","img":"https://shop-phinf.pstatic.net/20260224_179/1771894742715rvtYF_JPEG/8073384507058590_468173654.jpg","cat":"가구/인테리어>인테리어소품>장식인형","cr":[],"cl":1,"kw":[["vergum",9,null,"NEW"],["명태",174,null,"NEW"],["자석액막이명태",151,null,"NEW"],["굿럭피쉬",null,7,"OUT"]]},{"no":"9924943946","name":"Giant Good Luck Fish 대왕 굿럭피쉬 액막이 명태 버금메이킹 승진 이사 개업","img":"https://shop-phinf.pstatic.net/20240208_73/1707367696196b8SXu_JPEG/108503538885332896_237891766.jpg","cat":"가구/인테리어>인테리어소품>장식인형","cr":[],"cl":null,"kw":[["vergum",6,null,"NEW"],["굿럭피쉬",null,20,"OUT"]]},{"no":"12167182451","name":"잊지말자 꼭 자석 버금메이킹 한글오브제 컬렉션 한글 상품 외국인 선물 마그넷 화이트보드","img":"https://shop-phinf.pstatic.net/20260622_257/17821065024444CdbH_JPEG/54926556589474133_1497650943.jpg","cat":"생활/건강>문구/사무용품>문구용품>자석","cr":[],"cl":null,"kw":[["vergum",129,null,"NEW"]]},{"no":"12167170556","name":"받치자 턱 스마트폰 거치대 한글 오브제 컬렉션 외국인 선물 핸드폰 버금메이킹 혼밥용품","img":"https://shop-phinf.pstatic.net/20231031_179/1698732015557wb62W_JPEG/32140225542241963_466738703.jpg","cat":"디지털/가전>휴대폰액세서리>휴대폰거치대","cr":[],"cl":null,"kw":[["vergum",131,null,"NEW"]]}]}},"generatedAt":"2026-12-11 15:01"}</script>
+<script>
+(function () {
+  const DATA = JSON.parse(document.getElementById('data').textContent);
+  const dates = DATA.dates.slice().sort();            // 기록된 기준일 (YYYY-MM-DD)
+  const byDate = DATA.byDate;                         // date -> {summary, items}
+  const PER_PAGE = 10;
+  const ST = { UP: '상승', DOWN: '하락', SAME: '유지', NEW: '진입', OUT: '이탈' };
+
+  // 전체 기간 카테고리 순위 이력 (각 날짜 파일의 14일 이력을 합침)
+  const catHist = {};   // no -> {date: rank}
+  dates.forEach(d => byDate[d].items.forEach(it => {
+    const h = catHist[it.no] || (catHist[it.no] = {});
+    (it.cr || []).forEach(([cd, r]) => { if (!(cd in h) || r != null) h[cd] = r; });
+  }));
+  // 키워드 순위 이력
+  const kwHist = {};    // no|q -> {date: rank}
+  dates.forEach(d => byDate[d].items.forEach(it => it.kw.forEach(k => {
+    const key = it.no + '|' + k[0];
+    const h = kwHist[key] || (kwHist[key] = {});
+    h[d] = k[1];
+    // 전일 순위로 빈 날짜 보충
+    const pd = shiftDate(d, -1);
+    if (!(pd in h) && k[2] != null) h[pd] = k[2];
+  })));
+
+  let state = { date: dates[dates.length - 1], filter: 'TOTAL', q: '', page: 1, expanded: {} };
+
+  function shiftDate(d, n) { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  function fmtDot(d) { return d.replace(/-/g, '.'); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function pageOf(r) { return Math.ceil(r / 40); }
+  function posOf(r) { return r - (pageOf(r) - 1) * 40; }
+  const TRI_UP = '<svg width="8" height="7" viewBox="0 0 8 7"><path d="M4 0l4 7H0z" fill="currentColor"/></svg>';
+  const TRI_DN = '<svg width="8" height="7" viewBox="0 0 8 7"><path d="M4 7L0 0h8z" fill="currentColor"/></svg>';
+
+  const ICONS = {
+    TOTAL: '<svg viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.8"><rect x="4" y="4" width="7.5" height="7.5" rx="1"/><rect x="14.5" y="4" width="7.5" height="7.5" rx="1"/><rect x="4" y="14.5" width="7.5" height="7.5" rx="1"/><rect x="14.5" y="14.5" width="7.5" height="7.5" rx="1"/></svg>',
+    UP: '<svg viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 4v18h18"/><path d="M7 18l5-5 3 3 6-7"/><path d="M17 9h4v4"/></svg>',
+    DOWN: '<svg viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 4v18h18"/><path d="M7 9l5 5 3-3 6 7"/><path d="M17 18h4v-4"/></svg>',
+    SAME: '<svg viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 4v18h18"/><path d="M7 13h14"/><path d="M18 10l3 3-3 3"/></svg>',
+    NEW: '<svg viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 4v18h18"/><path d="M8 18l11-11"/><path d="M13 7h6v6"/></svg>',
+    OUT: '<svg viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 4v18h18"/><path d="M7 11h6l3 4h5"/><circle cx="13" cy="11" r="1.4" fill="#fff"/></svg>',
+  };
+  const FILTERS = [['TOTAL', '전체 키워드 수'], ['UP', '키워드 순위 상승'], ['DOWN', '키워드 순위 하락'], ['SAME', '키워드 순위 유지'], ['NEW', '키워드 순위 진입'], ['OUT', '키워드 순위 이탈']];
+
+  function chgHtml(status, today, yest) {
+    if (status === 'UP') return `<span class="chg up">${TRI_UP}${yest - today}</span>`;
+    if (status === 'DOWN') return `<span class="chg down">${TRI_DN}${today - yest}</span>`;
+    if (status === 'SAME') return `<span class="chg same">유지</span>`;
+    if (status === 'NEW') return `<span class="chg up">진입</span>`;
+    if (status === 'OUT') return `<span class="chg down">이탈</span>`;
+    return '';
+  }
+
+  // 미니 그래프 (순위는 낮을수록 위)
+  function spark(vals, color, w, h) {
+    const nn = vals.filter(v => v != null);
+    if (!vals.length) return '';
+    const min = nn.length ? Math.min(...nn) : 0, max = nn.length ? Math.max(...nn) : 1;
+    const pad = 4;
+    const y = v => v == null ? h - 1 : (max === min ? h / 2 : pad + (v - min) / (max - min) * (h - pad * 2 - 4));
+    const x = i => vals.length === 1 ? w / 2 : i * (w - 2) / (vals.length - 1) + 1;
+    let d = '';
+    vals.forEach((v, i) => {
+      const px = x(i), py = y(v);
+      if (i === 0) d = `M${px},${py}`;
+      else { const ppx = x(i - 1), ppy = y(vals[i - 1]); const cx = (ppx + px) / 2; d += ` C${cx},${ppy} ${cx},${py} ${px},${py}`; }
+    });
+    const id = 'g' + Math.random().toString(36).slice(2, 8);
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+      <path d="${d} L${x(vals.length - 1)},${h} L${x(0)},${h} Z" fill="url(#${id})"/>
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="1.6"/></svg>`;
+  }
+
+  function catSeries(no, endDate, n) {
+    const h = catHist[no] || {};
+    const out = [];
+    for (let i = n - 1; i >= 0; i--) { const d = shiftDate(endDate, -i); out.push([d, d in h ? h[d] : undefined]); }
+    return out;
+  }
+
+  function renderFilters(day) {
+    const c = day.summary;
+    document.getElementById('filters').innerHTML = FILTERS.map(([k, label]) =>
+      `<button class="filter ${state.filter === k ? 'on' : ''}" data-f="${k}"><span class="ic">${ICONS[k]}</span><span><div class="tt">${label}</div><div class="num">${c[k] ?? 0}<small>개</small></div></span></button>`).join('');
+    document.querySelectorAll('.filter').forEach(b => b.onclick = () => { state.filter = b.dataset.f; state.page = 1; state.expanded = {}; render(); });
+  }
+
+  function renderRow(it) {
+    // 카테고리 순위
+    let catHtml;
+    const hasCat = (it.cr || []).length > 0;
+    if (!hasCat) {
+      catHtml = `<div class="catempty">4000위 내에 랭크된<br>카테고리가 없어요!</div>`;
+    } else {
+      const ser = catSeries(it.no, state.date, 14);
+      const today = (catHist[it.no] || {})[state.date];
+      const yest = (catHist[it.no] || {})[shiftDate(state.date, -1)];
+      let r, chg = '', sub = '', color;
+      if (today == null) { r = '-위'; chg = '<span class="chg down">이탈</span>'; color = '#1d6ef2'; }
+      else {
+        r = today + '위'; sub = `${pageOf(today)}페이지 ${posOf(today)}위`;
+        if (yest == null) { chg = '<span class="chg up">진입</span>'; color = '#f0353b'; }
+        else if (yest > today) { chg = `<span class="chg up">${TRI_UP}${yest - today}</span>`; color = '#f0353b'; }
+        else if (yest < today) { chg = `<span class="chg down">${TRI_DN}${today - yest}</span>`; color = '#1d6ef2'; }
+        else { chg = '<span class="chg same">유지</span>'; color = '#888'; }
+      }
+      catHtml = `<div class="catrank" data-cat="${it.no}" title="기간별 카테고리 순위 보기">
+        <div class="r">${r} ${chg}</div><div class="sub">${sub || '&nbsp;'}</div>
+        ${spark(ser.map(s => s[1] ?? null), color, 188, 40)}</div>`;
+    }
+    const catalog = it.cl != null ? `<div class="catalog">${it.cl}위</div>` : `<div class="catalog none">-</div>`;
+
+    // 키워드
+    let kws = it.kw;
+    if (state.filter !== 'TOTAL') kws = kws.filter(k => k[3] === state.filter);
+    const exp = !!state.expanded[it.no];
+    const showMore = kws.length > 7 && !exp;
+    const shown = showMore ? kws.slice(0, 7) : kws;
+    const cells = shown.map(k => {
+      const [q, t, y, s] = k;
+      const rk = t == null ? '-' : t;
+      const pg = t == null ? '-' : `${pageOf(t)}페이지 ${posOf(t)}위`;
+      return `<div class="kw" data-no="${it.no}" data-q="${esc(q)}" title="${esc(q)} 순위 기록 보기">
+        <div class="q">${esc(q)}</div><div class="rk">${rk}</div>
+        <div class="pg">${pg}</div><div class="c">${chgHtml(s, t, y)}</div></div>`;
+    });
+    if (showMore) cells.push(`<button class="more" data-more="${it.no}">내상품 키워드 더보기 <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 2l4 4-4 4"/></svg></button>`);
+    else if (kws.length > 7 && exp) cells.push(`<button class="more" data-less="${it.no}">접기 <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8l4-4 4 4"/></svg></button>`);
+    const rowsN = Math.max(1, Math.min(2, cells.length) , Math.ceil(cells.length / 4));
+    const kwHtml = `<div class="kws" style="grid-template-rows: repeat(${rowsN}, 51px)">${cells.join('')}</div>`;
+
+    const img = it.img ? `<img src="${esc(it.img)}" referrerpolicy="no-referrer" loading="lazy" alt="">` : '<div class="noimg"></div>';
+    return `<div class="row">
+      <div class="prod">${img}<div>
+        <a class="name" href="https://brand.naver.com/vergummaking/products/${it.no}" target="_blank" rel="noopener">${esc(it.name)}</a>
+        <div class="cat">${esc(it.cat)}</div><div class="pno">상품번호 ${it.no}</div></div></div>
+      <div>${catHtml}</div>${catalog}${kwHtml}</div>`;
+  }
+
+  function render() {
+    const day = byDate[state.date];
+    // 날짜 선택
+    const sel = document.getElementById('dateSel');
+    sel.innerHTML = dates.slice().reverse().map(d => `<option value="${d}" ${d === state.date ? 'selected' : ''}>${fmtDot(d)}</option>`).join('');
+    const idx = dates.indexOf(state.date);
+    document.getElementById('prevDate').disabled = idx <= 0;
+    document.getElementById('nextDate').disabled = idx >= dates.length - 1;
+    document.getElementById('recCount').textContent = `기록 ${dates.length}일`;
+
+    renderFilters(day);
+
+    let items = day.items;
+    if (state.q) items = items.filter(it => it.name.toLowerCase().includes(state.q.toLowerCase()) || String(it.no).includes(state.q));
+    if (state.filter !== 'TOTAL') items = items.filter(it => it.kw.some(k => k[3] === state.filter));
+    document.getElementById('listTitle').innerHTML = `상품목록 (상품 수 <em>${items.length}</em>개)<span class="std">${fmtDot(state.date)} 기준</span>`;
+
+    const pages = Math.max(1, Math.ceil(items.length / PER_PAGE));
+    if (state.page > pages) state.page = pages;
+    const pageItems = items.slice((state.page - 1) * PER_PAGE, state.page * PER_PAGE);
+    document.getElementById('rows').innerHTML = pageItems.length ? pageItems.map(renderRow).join('') : `<div class="empty-list">조건에 맞는 상품이 없어요.</div>`;
+
+    let pg = `<button ${state.page === 1 ? 'disabled' : ''} data-p="${state.page - 1}">‹</button>`;
+    for (let p = 1; p <= pages; p++) pg += `<button class="${p === state.page ? 'on' : ''}" data-p="${p}">${p}</button>`;
+    pg += `<button ${state.page === pages ? 'disabled' : ''} data-p="${state.page + 1}">›</button>`;
+    document.getElementById('paging').innerHTML = pg;
+    document.querySelectorAll('#paging button').forEach(b => b.onclick = () => { state.page = +b.dataset.p; render(); window.scrollTo(0, 0); });
+
+    document.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { state.expanded[b.dataset.more] = true; render(); });
+    document.querySelectorAll('[data-less]').forEach(b => b.onclick = () => { delete state.expanded[b.dataset.less]; render(); });
+    document.querySelectorAll('.kw').forEach(b => b.onclick = () => openKw(b.dataset.no, b.dataset.q));
+    document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => openCat(b.dataset.cat));
+    document.getElementById('foot').textContent = `매일 자동 기록 · 마지막 업데이트 ${DATA.generatedAt} · 키워드 순위는 한 페이지 40개 기준`;
+  }
+
+  // 상세 팝업
+  function bigChart(points) {
+    // points: [[date, rank|null]]
+    const W = 700, H = 220, L = 40, R = 14, T = 14, B = 30;
+    const nn = points.map(p => p[1]).filter(v => v != null);
+    if (!nn.length) return '<div class="note">순위 기록이 없어요.</div>';
+    let min = Math.min(...nn), max = Math.max(...nn);
+    if (min === max) { min = Math.max(1, min - 5); max = max + 5; }
+    const x = i => points.length === 1 ? L + (W - L - R) / 2 : L + i * (W - L - R) / (points.length - 1);
+    const y = v => T + (v - min) / (max - min) * (H - T - B);
+    let grid = '';
+    for (let g = 0; g <= 4; g++) {
+      const v = Math.round(min + (max - min) * g / 4), yy = y(v);
+      grid += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#eef0f2"/><text x="${L - 6}" y="${yy + 4}" font-size="10" fill="#999" text-anchor="end">${v}위</text>`;
+    }
+    let segs = [], cur = [];
+    points.forEach((p, i) => { if (p[1] == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push([x(i), y(p[1])]); });
+    if (cur.length) segs.push(cur);
+    const lines = segs.map(s => s.length > 1 ? `<polyline points="${s.map(q => q.join(',')).join(' ')}" fill="none" stroke="#03c75a" stroke-width="2"/>` : '').join('');
+    const dots = points.map((p, i) => p[1] == null ? '' : `<circle cx="${x(i)}" cy="${y(p[1])}" r="3.2" fill="#fff" stroke="#03c75a" stroke-width="2"><title>${fmtDot(p[0])} ${p[1]}위</title></circle>`).join('');
+    const step = Math.ceil(points.length / 10);
+    const labels = points.map((p, i) => i % step === 0 || i === points.length - 1 ? `<text x="${x(i)}" y="${H - 10}" font-size="10" fill="#999" text-anchor="middle">${p[0].slice(5).replace('-', '.')}</text>` : '').join('');
+    return `<div class="chart"><svg width="100%" viewBox="0 0 ${W} ${H}">${grid}${lines}${dots}${labels}</svg></div>`;
+  }
+  function rangeDates(h) {
+    const ks = Object.keys(h).sort();
+    if (!ks.length) return [];
+    const out = []; let d = ks[0];
+    while (d <= ks[ks.length - 1]) { out.push(d); d = shiftDate(d, 1); }
+    return out;
+  }
+  function openModal(title, sub, body) {
+    document.getElementById('mTitle').textContent = title;
+    document.getElementById('mSub').textContent = sub;
+    document.getElementById('mBody').innerHTML = body;
+    document.getElementById('dim').classList.add('show');
+  }
+  function findItem(no) { for (let i = dates.length - 1; i >= 0; i--) { const f = byDate[dates[i]].items.find(it => String(it.no) === String(no)); if (f) return f; } }
+  function openKw(no, q) {
+    const it = findItem(no);
+    const h = kwHist[no + '|' + q] || {};
+    const ds = rangeDates(h);
+    const pts = ds.map(d => [d, h[d] ?? null]);
+    const rows = ds.slice().reverse().map((d, i, arr) => {
+      const v = h[d], pv = h[shiftDate(d, -1)];
+      let c = '';
+      if (v != null && pv != null) c = pv > v ? `<span class="chg up">${TRI_UP}${pv - v}</span>` : pv < v ? `<span class="chg down">${TRI_DN}${v - pv}</span>` : '<span class="chg same">유지</span>';
+      else if (v != null && pv === null) c = '<span class="chg up">진입</span>';
+      else if (v === null && pv != null) c = '<span class="chg down">이탈</span>';
+      const rec = d in h ? (v == null ? '-' : `<b>${v}</b>위`) : '<span style="color:#ccc">기록 없음</span>';
+      return `<tr><td>${fmtDot(d)}</td><td>${rec}</td><td>${v != null ? `${pageOf(v)}페이지 ${posOf(v)}위` : '-'}</td><td>${c}</td></tr>`;
+    }).join('');
+    openModal(`'${q}' 키워드 순위 기록`, it ? it.name : '', bigChart(pts) +
+      `<table><tr><th>날짜</th><th>순위</th><th>페이지</th><th>전일 대비</th></tr>${rows}</table>
+       <div class="links"><a href="https://search.shopping.naver.com/search/all?query=${encodeURIComponent(q)}" target="_blank" rel="noopener">네이버쇼핑에서 '${esc(q)}' 검색 결과 보기 ›</a></div>`);
+  }
+  function openCat(no) {
+    const it = findItem(no);
+    const h = catHist[no] || {};
+    const ds = rangeDates(h);
+    const pts = ds.map(d => [d, h[d] ?? null]);
+    const rows = ds.slice().reverse().map(d => {
+      const v = h[d], pv = h[shiftDate(d, -1)];
+      let c = '';
+      if (v != null && pv != null) c = pv > v ? `<span class="chg up">${TRI_UP}${pv - v}</span>` : pv < v ? `<span class="chg down">${TRI_DN}${v - pv}</span>` : '<span class="chg same">유지</span>';
+      return `<tr><td>${fmtDot(d)}</td><td>${v == null ? '-' : `<b>${v}</b>위`}</td><td>${v != null ? `${pageOf(v)}페이지 ${posOf(v)}위` : '-'}</td><td>${c}</td></tr>`;
+    }).join('');
+    openModal('카테고리 순위 기록', it ? `${it.name} · ${it.cat}` : '', bigChart(pts) +
+      `<table><tr><th>날짜</th><th>카테고리 순위</th><th>페이지</th><th>전일 대비</th></tr>${rows}</table>`);
+  }
+  document.getElementById('mClose').onclick = () => document.getElementById('dim').classList.remove('show');
+  document.getElementById('dim').onclick = e => { if (e.target.id === 'dim') document.getElementById('dim').classList.remove('show'); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('dim').classList.remove('show'); });
+
+  document.getElementById('dateSel').onchange = e => { state.date = e.target.value; state.page = 1; state.expanded = {}; render(); };
+  document.getElementById('prevDate').onclick = () => { const i = dates.indexOf(state.date); if (i > 0) { state.date = dates[i - 1]; state.expanded = {}; render(); } };
+  document.getElementById('nextDate').onclick = () => { const i = dates.indexOf(state.date); if (i < dates.length - 1) { state.date = dates[i + 1]; state.expanded = {}; render(); } };
+  document.getElementById('q').oninput = e => { state.q = e.target.value.trim(); state.page = 1; render(); };
+
+  render();
+})();
+</script>
+</body>
+</html>
