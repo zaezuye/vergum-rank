@@ -40,8 +40,18 @@ jobs:
         run: |
           git config user.name "vergum-rank-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add -A data index.html
-          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
-          git commit -m "검색 순위 진단 기록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
-          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          mkdir -p /tmp/new && cp data/*.json /tmp/new/
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            for f in /tmp/new/*.json; do
+              b=$(basename "$f")
+              if [ "$b" = state.json ] || [ ! -f "data/$b" ]; then cp "$f" "data/$b"; fi
+            done
+            BUILD_ONLY=true node tools/record.mjs
+            git add -A data index.html
+            if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+            git commit -qm "검색 순위 진단 기록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+            git push -q && exit 0
+            sleep 5
+          done
           exit 1
