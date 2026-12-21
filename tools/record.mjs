@@ -52,8 +52,10 @@ async function fetchData() {
 async function build() {
   const files = (await fs.readdir(DATA)).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
   const byDate = {};
+  let lastFetched = '';
   for (const f of files) {
     const raw = JSON.parse(await fs.readFile(path.join(DATA, f), 'utf8'));
+    if ((raw.fetchedAt || '') > lastFetched) lastFetched = raw.fetchedAt;
     const d = raw.statDate.replace(/\./g, '-');
     byDate[d] = {
       summary: Object.fromEntries(raw.summary.map((s) => [s.rankStatus, s.count])),
@@ -68,7 +70,7 @@ async function build() {
       })),
     };
   }
-  const payload = JSON.stringify({ dates: Object.keys(byDate).sort(), byDate, generatedAt: nowKst }).replace(/</g, '\\u003c');
+  const payload = JSON.stringify({ dates: Object.keys(byDate).sort(), byDate, generatedAt: lastFetched || nowKst }).replace(/</g, '\\u003c');
   const tpl = await fs.readFile(path.join(ROOT, 'tools', 'viewer_template.html'), 'utf8');
   await fs.writeFile(path.join(ROOT, 'index.html'), tpl.replace('/*__DATA__*/', () => payload));
   return Object.keys(byDate).length;
